@@ -1,0 +1,36 @@
+/* Cosmic Gradient + Stars */
+.starry-gradient-container {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7867ff 100%);
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  
+  /* Stars Layer */
+  .stars {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: transparent;
+    box-shadow:
+      100px 200px white,
+      300px 400px rgba(255,255,255,0.9),
+      500px 700px rgba(200,200,255,0.8),
+      900px 120px rgba(220,220,255,0.7),
+      1200px 800px rgba(255,255,255,0.85),
+      1500px 400px rgba(255,255,200,0.75),
+      200px 100px rgba(255,255,255,0.6),
+      800px 600px rgba(240,240,255,0.7),
+      1000px 200px rgba(255,255,255,0.85),
+      1400px 700px rgba(255,255,255,0.75);
+    animation: twinkle 3s infinite alternate;
+    opacity: 0.6;
+  }
+  
+  /* Twinkling effect */
+  @keyframes twinkle {
+    from { opacity: 0.3; }
+    to { opacity: 0.9; }
+  }
