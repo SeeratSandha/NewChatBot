@@ -4,7 +4,8 @@ import ChatPage from "./components/ChatPage";
 import WelcomePage from "./components/WelcomePage";
 import LoginPage from "./components/LoginPage";
 import RegisterPage from "./components/RegisterPage";
-import LandingPage from "./components/LandingPage";
+import Hero from "./components/Hero";
+ // import LandingPage from "./components/LandingPage";
 export default function App() {
   return (
     <>
@@ -16,7 +17,7 @@ export default function App() {
 
       {/* 🧭 Define routes */}
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<Hero />} />
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

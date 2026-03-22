@@ -1,0 +1,116 @@
+/* Navbar container */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* keep everything vertically centered */
+    padding: 0 2rem;     /* remove vertical padding */
+    height: 100px;       /* set navbar height same as logo */
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #fff;
+    border-radius: 30px;
+  
+  }
+  
+  /* Left section */
+  .navbar-left {
+    display: flex;
+    align-items: center; /* vertical centering */
+    gap: 1rem;           /* space between logo, text, and links */
+  }
+  
+  .logo-image {
+    margin-top: 18px;
+    height: 120px;        /* make logo fit navbar height */
+    width: 120px;         /* maintain aspect ratio */
+  }
+  
+  .nav-title {
+    margin-top: -20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-left: -16px;
+  }
+  
+  /* Navigation links */
+  .nav-links {
+    margin-top: -20px;
+    display: flex;
+    gap: 3.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1.2rem;
+    margin-left: 16rem;
+  }
+  
+  .nav-links li a {
+    position: relative;
+    text-decoration: none;
+    color: #000;
+    font-weight: 500;
+    padding-bottom: 2px;
+    transition: color 0.3s;
+  }
+  
+  /* Roll effect on hover */
+  .nav-links li a::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: #ff5a5f;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s ease;
+  }
+  
+  .nav-links li a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  
+  .nav-links li a:hover {
+    color: #ff5a5f;
+  }
+  
+  /* Right section: Contact button */
+  .navbar-right button {
+    margin-top: -26px;
+    padding: 1rem 1.5rem;
+    font-size: 1.4rem;
+    font-weight: 100;
+    cursor: pointer;
+    border: none;
+    border-radius: 65px;
+    background-color: #f87676;
+    color: white;
+    font-weight: bold;
+    transition: transform 0.2s, background-color 0.2s;
+    
+  }
+  
+  .navbar-right button:hover {
+    transform: scale(1.05);
+    background-color: #ff7a7f;
+  }
+  
+  /* Responsive */
+  @media screen and (max-width: 768px) {
+    .nav-links {
+      display: none; /* hide links on smaller screens */
+    }
+  }
+  
+  @media screen and (max-width: 480px) {
+    .nav-title {
+      font-size: 1.2rem;
+    }
+  
+    .navbar-right button {
+      padding: 0.4rem 0.8rem;
+    }
+  }
