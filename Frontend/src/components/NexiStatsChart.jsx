@@ -3,8 +3,8 @@ import { PieChart, Pie, Cell } from "recharts";
 import "../styles/NexiStatsChart.css";
 
 const finalStats = [
-  { value: 98, color: "#f8a0a3", clockwise: true },  // Accuracy
-  { value: 97, color: "#3e3e3e", clockwise: false }  // Response Rate
+  { value: 98, color: "#7A8D76", clockwise: true },  // Accuracy
+  { value: 97, color: "#4A4540", clockwise: false }  // Response Rate
 ];
 
 const NexiStatsChart = () => {
@@ -65,10 +65,11 @@ const NexiStatsChart = () => {
               innerRadius={90 + index * 45}
               outerRadius={120 + index * 45}
               cornerRadius={20}  // rounded ends
+              stroke="none"
               isAnimationActive={false}
             >
               <Cell fill={ring.color} />
-              <Cell fill="#f9f8f8" />
+              <Cell fill="transparent" />
             </Pie>
           );
         })}
@@ -80,11 +81,11 @@ const NexiStatsChart = () => {
     
     <div className="nexi-legend">
     <div className="legend-item">
-      <span className="legend-dot" style={{ backgroundColor: "#f8a0a3" }}></span>
+      <span className="legend-dot" style={{ backgroundColor: "#7A8D76" }}></span>
       <span>Accuracy</span>
     </div>
     <div className="legend-item">
-      <span className="legend-dot" style={{ backgroundColor: "#3e3e3e" }}></span>
+      <span className="legend-dot" style={{ backgroundColor: "#4A4540" }}></span>
       <span>Response Rate</span>
     </div>
   </div>

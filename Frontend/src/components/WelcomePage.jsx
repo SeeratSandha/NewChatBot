@@ -1,34 +1,35 @@
-// components/WelcomePage.jsx
-
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
-import OnboardingModal from './OnboardingModal'; // <-- Import the new modal
+import OnboardingModal from './OnboardingModal';
 
 function WelcomePage() {
   const navigate = useNavigate();
-  // State to control the visibility of the onboarding modal
-  const [showOnboarding, setShowOnboarding] = useState(true); 
+  const [showOnboarding, setShowOnboarding] = useState(true);
 
-  const handleStartChat = () => {
-    navigate("/login");
+  // Called after survey is saved — receives recommended model from Firebase
+  const handleFinish = (recommendedModel) => {
+    navigate("/chat", { state: { recommendedModel } });
   };
 
-  // If the user hasn't seen the tour, show the modal
+  // If user skips, just go to chat with default model
+  const handleSkip = () => {
+    navigate("/chat", { state: { recommendedModel: 'gpt-4' } });
+  };
+
   if (showOnboarding) {
     return (
-      <OnboardingModal 
-        onFinish={handleStartChat} // Start chat after tour
-        onSkip={() => setShowOnboarding(false)} // Hide modal if skipped
+      <OnboardingModal
+        onFinish={handleFinish}
+        onSkip={handleSkip}
       />
     );
   }
 
-  // Once the modal is skipped or finished, show the main welcome screen
   return (
     <div className="welcome">
       <h1>Welcome to Emotion AI Chat</h1>
       <p>Chat with an AI that detects your emotions in real-time.</p>
-      <button onClick={handleStartChat}>Start Chatting</button>
+      <button onClick={() => navigate("/chat")}>Start Chatting</button>
     </div>
   );
 }

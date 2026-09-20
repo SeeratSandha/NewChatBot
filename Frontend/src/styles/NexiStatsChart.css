@@ -20,9 +20,10 @@
     margin: 0;
   }
   
-  /* rounded glowing arcs */
+  /* smooth, flat arcs — no glow, no outline */
   .recharts-sector {
-    filter: drop-shadow(0 0 12px rgba(108, 99, 255, 0.6));
+    filter: none;
+    stroke: none;
   }
 
   .nexi-legend {

@@ -1,64 +1,32 @@
-import React, { useEffect } from "react";
+import React from "react";
 import Navbar from "./Navbar";
 import "../styles/Hero.css";
 import StatsSection from "./StatsSection";
 import FeaturesSection from "./FeaturesSection";
-import StackScroll from "./StackScroll";
+import { useNavigate } from "react-router-dom";
+
 const Hero = () => {
-
-  useEffect(() => {
-    const section = document.querySelector(".hero");
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          section.classList.add("reveal");
-        } else {
-          section.classList.remove("reveal");
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(section);
-
-    return () => observer.disconnect();
-  }, []);
+  const navigate = useNavigate();
 
   return (
     <>
-      <Navbar />
-
       <section className="hero">
+        <Navbar />
 
-        <div className="hero-center">
+        <img src="/hero-eucalyptus.jpg" alt="Nexi AI companion" className="hero-bg-image" />
+        <div className="hero-overlay" />
 
-          <h1 className="hero-im">I'M</h1>
-
-          <img
-            src="/headshot.webp"
-            alt="hero model"
-            className="hero-model"
-          />
-
-          <h1 className="hero-nexi">NEXI</h1>
-
+        <div className="hero-content">
+          <h1 className="hero-headline">Meet Nexi</h1>
+          <p className="hero-subtitle">Your Emotionally Intelligent AI Companion</p>
+          <button className="hero-cta" onClick={() => navigate("/login")}>
+            Get Started →
+          </button>
         </div>
-        {/* Left-top content */}
-<div className="hero-left">
-  
-  <p className="hero-paragraph">
-    Welcome to my website! Discover amazing features and creative content. We have a chabot that can understand user well and are you ready to talk.
-  </p>
-  <button className="hero-button">Get Started →</button>
-</div>
-
       </section>
-        <StatsSection />
-       <FeaturesSection />
-        <StackScroll />
-        
-      
+
+      <StatsSection />
+      <FeaturesSection />
     </>
   );
 };

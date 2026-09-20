@@ -1,0 +1,1241 @@
+:root {
+  --font-main: var(--font-body);
+  --volume-scale: 1;
+
+  /* Frosted Glassmorphism Colors */
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-bg-hover: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 32px 0 rgba(74, 69, 64, 0.06);
+
+  /* Text and Accents */
+  --text-dark: var(--color-neutral);
+  --text-muted: var(--color-neutral);
+  --accent-gold: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  --accent-pink: linear-gradient(135deg, var(--color-secondary-dark), var(--color-primary-light));
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   🏞️ MAIN INTERFACE & BACKGROUND DYNAMICS
+   ========================================================================== */
+.cp-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  position: relative;
+  background: var(--color-tertiary);
+  color: var(--color-neutral);
+}
+
+.cp-body {
+  display: flex;
+  flex: 1;
+  position: relative;
+  height: calc(100vh - 64px);
+  overflow: hidden;
+}
+
+/* Flat card utility class */
+.glass-panel {
+  background: var(--color-tertiary);
+  border: 1px solid var(--color-neutral-soft);
+  border-radius: 20px;
+}
+
+/* ==========================================================================
+   🌅 TOP NAVIGATION BAR
+   ========================================================================== */
+.cp-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 64px;
+  padding: 0 28px;
+  background: var(--color-tertiary);
+  border-bottom: 1px solid var(--color-neutral-soft);
+  z-index: 10;
+}
+
+.cp-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cp-nav-icon-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--color-neutral);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.cp-nav-icon-btn:hover { opacity: 1; }
+
+.cp-nav-logo {
+  font-weight: 600;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cp-nav-links {
+  display: flex;
+  gap: 28px;
+}
+
+.cp-nav-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-neutral-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.cp-nav-link:hover {
+  color: var(--color-neutral);
+}
+
+.cp-nav-link--active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.cp-signout-btn {
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dark);
+  cursor: pointer;
+  opacity: 0.8;
+}
+.cp-signout-btn:hover { opacity: 1; }
+
+/* ==========================================================================
+   🎛️ SIDEBAR CONTROLS
+   ========================================================================== */
+.cp-sidebar {
+  width: 260px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--color-tertiary);
+  border-right: 1px solid var(--color-neutral-soft);
+  padding: 20px 16px;
+  overflow: hidden;
+}
+
+.cp-sidebar-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--color-neutral);
+  padding-left: 4px;
+  margin-top: 10px;
+}
+
+.cp-sidebar-title--mt { margin-top: 12px; }
+
+/* ==========================================================================
+   🗂️ CHAT HISTORY (ChatGPT/Gemini-style session list)
+   ========================================================================== */
+.cp-new-chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--color-neutral-soft);
+  background: #fff;
+  color: var(--color-neutral);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cp-new-chat-btn:hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+}
+
+.cp-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cp-session-empty {
+  font-size: 12px;
+  color: var(--color-neutral-muted);
+  padding: 4px;
+}
+
+.cp-session-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 10px;
+}
+
+.cp-session-row:hover {
+  background: var(--color-primary-tint);
+}
+
+.cp-session-row--active {
+  background: var(--color-primary-tint);
+}
+
+.cp-session-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 8px 4px 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--color-neutral);
+  cursor: pointer;
+}
+
+.cp-session-row--active .cp-session-item {
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.cp-session-sticker {
+  flex-shrink: 0;
+  display: flex;
+}
+
+.cp-session-title-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-session-label-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.cp-session-rename-input {
+  flex: 1;
+  min-width: 0;
+  margin: 4px 4px 4px 10px;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--color-neutral);
+  background: #fff;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  outline: none;
+}
+
+/* "⋮" menu trigger — hidden until the row is hovered/active */
+.cp-session-menu-btn {
+  flex-shrink: 0;
+  opacity: 0;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  color: var(--color-neutral-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.cp-session-row:hover .cp-session-menu-btn,
+.cp-session-row--active .cp-session-menu-btn {
+  opacity: 1;
+}
+
+.cp-session-menu-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Dropdown menu: rename / delete / label / sticker.
+   position: fixed + JS-computed coordinates (see toggleSessionMenu) so it's
+   never clipped by the scrolling session list and always fits on screen. */
+.cp-session-menu {
+  position: fixed;
+  z-index: 30;
+  width: 200px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--color-neutral-soft);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(74, 69, 64, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cp-session-menu-item {
+  text-align: left;
+  padding: 7px 8px;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--color-neutral);
+  cursor: pointer;
+}
+
+.cp-session-menu-item:hover {
+  background: var(--color-primary-tint);
+}
+
+.cp-session-menu-item--danger {
+  color: #c0392b;
+}
+
+.cp-session-menu-item--danger:hover {
+  background: rgba(192, 57, 43, 0.08);
+}
+
+/* "Label" / "Sticker" rows — hover to reveal their picker as a flyout */
+.cp-submenu-wrap {
+  position: relative;
+}
+
+.cp-submenu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cp-submenu {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  left: 100%;
+  top: -8px;
+  z-index: 31;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--color-neutral-soft);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(74, 69, 64, 0.15);
+  transition: opacity 0.1s;
+}
+
+.cp-submenu-wrap:hover .cp-submenu {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cp-submenu--swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cp-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cp-swatch--active {
+  border-color: var(--color-neutral);
+}
+
+.cp-swatch--none {
+  background: #fff;
+  border: 1px solid var(--color-neutral-soft);
+  color: var(--color-neutral-muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.cp-submenu--stickers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.cp-sticker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cp-sticker-btn--active {
+  border-color: var(--color-primary);
+}
+
+.cp-sticker-btn--none {
+  border: 1px solid var(--color-neutral-soft);
+  color: var(--color-neutral-muted);
+  font-size: 12px;
+}
+
+/* Premium Model Cards with Cosmic Orb Glows */
+.cp-model-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  font-size: 20px;
+  background: #fff;
+  border: 1px solid var(--color-neutral-soft);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.cp-model-card--active {
+  background: linear-gradient(135deg, rgba(199, 209, 196, 0.7), rgba(233, 227, 216, 0.5));
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px);
+}
+
+/* Adds the cosmic dynamic round orb look inside the active model menu button */
+.cp-model-card--active::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 55px;
+  height: 55px;
+  background: radial-gradient(circle, var(--color-primary) 0%, var(--color-primary-light) 50%, transparent 100%);
+  border-radius: 50%;
+  opacity: 0.7;
+  filter: blur(2px);
+}
+
+.cp-model-emoji {
+  font-size: 20px;
+  z-index: 1;
+}
+
+.cp-model-info { z-index: 1; }
+
+.cp-model-name {
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--text-dark);
+}
+
+.cp-model-desc {
+  font-size: 12px;
+  color: var(--color-neutral);
+  margin-top: 2px;
+}
+
+/* Domain Selection Grids */
+.cp-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 100%);
+  gap: 8px;
+  max-width: 60%;
+}
+
+.cp-domain-btn {
+  background: #fff;
+  border: 1px solid var(--color-neutral-soft);
+  padding: 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.cp-domain-btn:hover { background: var(--color-primary-tint); }
+
+.cp-domain-btn--active {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.cp-compare-btn {
+  margin-top: auto;
+  background: #fff;
+  border: 1px solid var(--color-neutral-soft);
+  padding: 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cp-compare-btn:hover { background: var(--color-primary-tint); }
+
+/* ==========================================================================
+   💬 CHAT VIEWPORT & INTERACTIVE ORB AREA
+   ========================================================================== */
+.cp-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-tertiary);
+  padding: 20px 32px;
+}
+
+.cp-chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--color-neutral-soft);
+}
+
+.cp-chat-header-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cp-chat-title-icon { font-size: 25px; }
+
+.cp-chat-title {
+  font-size: 15px;
+  font-weight: 600;
+  
+}
+
+.cp-chat-sub {
+  font-size: 11px;
+  color: var(--color-neutral);
+}
+
+.cp-chat-sub-domain { font-weight: 600; }
+
+.cp-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Custom internal browser scrollbar stylings */
+.cp-messages::-webkit-scrollbar { width: 4px; }
+.cp-messages::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.05); border-radius: 10px; }
+
+/* Perfect replication of the glassy organic central fluid asset */
+.cp-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cp-empty-blob {
+  width: 300px;
+  height: 300px;
+  /* Perfect realistic material shadow and fluid 3D sheen layout gradients */
+  background:radial-gradient(circle at 35% 25%, rgba(122, 141, 118, 0.9) 0%, rgba(199, 209, 196, 0.8) 50%, rgba(95, 111, 91, 0.6) 100%);
+  border-radius: 46% 54% 50% 50% / 45% 45% 55% 55%;
+  box-shadow: inset -10px -10px 25px rgba(154, 131, 182, 0.25),
+              inset 12px 12px 20px rgba(255, 255, 255, 0.8),
+              0 20px 50px rgba(165, 142, 179, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(var(--volume-scale));
+  transition: transform 0.1s ease, border-radius 1.2s ease-in-out;
+  position: absolute;
+  z-index: 1;
+  animation: dynamicWobble 8s ease-in-out infinite alternate;
+}
+
+/* ==========================================================================
+  🎬 VELVET-SMOOTH FLOATING ANIMATION FOR THE CHAT BUBBLE
+  ========================================================================== */
+@keyframes bubbleFloat {
+ 0% {
+   transform: translateY(0) scale(var(--volume-scale));
+   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+ }
+ 100% {
+   transform: translateY(-8px) scale(var(--volume-scale));
+   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+ }
+}
+/* Advanced status layout configurations */
+.cp-empty-blob.listening {
+ 
+ 
+ /* 1. Siri's Signature Multilayer Fluid Gradient (Neon Pink, Electric Cyan, Deep Indigo, and Sunlight Yellow) */
+ background:radial-gradient(circle at 35% 25%, #7A8D76e6 0%, rgba(199, 209, 196, 0.8) 50%, rgba(95, 111, 91, 0.6) 100%);
+
+ /* 2. Layered Glass Sheen & Intense Multi-Color Neon Shadows */
+ 
+             
+ /* 3. Faster, more fluid morphing animation with multi-shadow siri radiation pulse */
+ animation: spinSlow 6s linear infinite;
+ transition: transform 0.1s ease;
+}
+
+.cp-empty-blob.thinking {
+  background: radial-gradient(circle at 35% 25%, rgba(199, 209, 196, 0.9) 0%, rgba(199, 209, 196, 0.8) 50%, rgba(95, 111, 91, 0.6) 100%);
+  animation: spinSlow 6s linear infinite;
+}
+
+.cp-empty-blob.speaking {
+  box-shadow: inset -6px -6px 20px rgba(154, 131, 182, 0.2),
+              inset 10px 10px 15px rgba(255, 255, 255, 0.8),
+              0 0 40px rgba(232, 165, 152, 0.3);
+}
+
+.cp-empty-title {
+  position: relative;
+  z-index: 2;
+  font-size: 55px;
+  font-weight: 400;
+  color: var(--color-neutral);
+  letter-spacing: -0.5px;
+  pointer-events: none;
+ text-align: center;
+ margin-top: -90px;
+}
+
+.cp-empty-hint {
+  position: relative;
+  z-index: 2;
+  font-size: 24px;
+  color: var(--color-neutral);
+  font-weight: 200;
+  margin-top: 400px;
+  text-align: center;
+  line-height: 1.5;
+  pointer-events: none;
+
+}
+
+/* ==========================================================================
+   💬 CHAT BUBBLES
+   ========================================================================== */
+.cp-bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: bubbleFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cp-bubble-row--you {
+  justify-content: flex-end;
+}
+
+.cp-bubble-row--bot {
+  justify-content: flex-start;
+}
+
+.cp-bubble-avatar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.cp-bubble-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 70%;
+}
+
+.cp-bubble-row--you .cp-bubble-col {
+  align-items: flex-end;
+}
+
+.cp-bubble {
+  padding: 12px 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+}
+
+.cp-bubble--you {
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-bottom-right-radius: 4px;
+}
+
+.cp-bubble--bot {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-dark);
+  border: 1px solid var(--glass-border);
+  border-bottom-left-radius: 4px;
+}
+
+/* ── Clarifying multiple-choice follow-up ── */
+.cp-followup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-primary-light);
+  border-radius: 16px;
+}
+
+.cp-followup-question {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-neutral);
+  margin: 0;
+}
+
+.cp-followup-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cp-followup-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary);
+  background: #fff;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cp-followup-btn:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* ── Web reference / shopping links ── */
+.cp-references {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cp-reference-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--color-neutral-soft);
+  background: #fff;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.cp-reference-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+
+.cp-reference-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.cp-reference-snippet {
+  font-size: 12px;
+  color: var(--color-neutral-muted);
+}
+
+.cp-reference-link {
+  font-size: 11px;
+  color: var(--color-neutral-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   ⌨️ BOTTOM CAPSULE INPUT BAR
+   ========================================================================== */
+.cp-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--color-neutral-soft);
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(74, 69, 64, 0.05);
+  margin-top: 16px;
+}
+
+.cp-mic-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: var(--text-dark);
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.cp-mic-btn:hover { opacity: 1; }
+
+.cp-mic-btn--recording {
+  color: #d9383a;
+  background: rgba(217, 56, 58, 0.1);
+  border-radius: 50%;
+  opacity: 1;
+}
+
+.cp-input-container {
+  flex: 1;
+}
+
+.cp-input {
+  width: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: var(--text-dark);
+  padding: 8px 4px;
+}
+
+.cp-input::placeholder {
+  color: rgba(60, 51, 46, 0.4);
+}
+
+.cp-send-btn {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(122, 141, 118, 0.25);
+  transition: all 0.2s;
+}
+
+.cp-send-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(122, 141, 118, 0.35);
+}
+
+.cp-send-btn:disabled {
+  background: rgba(0, 0, 0, 0.09);
+  color: rgba(0, 0, 0, 0.9);
+  box-shadow: none;
+  cursor: not-allowed;
+  border: none;
+}
+
+/* ==========================================================================
+   📊 RIGHT EVALUATION MATRIX PANEL
+   ========================================================================== */
+.cp-eval-panel {
+  width: 280px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-left: 1px solid var(--color-neutral-soft);
+  border-radius: 0;
+}
+
+.cp-eval-title {
+  font-size: 25px;
+  font-weight: 300;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.cp-eval-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-neutral);
+  line-height: 1.5;
+}
+
+.cp-total-ring {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(199, 209, 196, 0.7), rgba(233, 227, 216, 0.5));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glass-shadow);
+  border: 2px solid #f9f7fb;
+  margin-top: 10px;
+}
+
+.cp-total-num { font-size: 25px; font-weight: 400; color: var(--color-neutral); }
+.cp-total-den { font-size: 14px; color: var(--color-neutral); margin-left: 2px; }
+
+.cp-overall-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-neutral);
+  margin-top: 12px;
+  margin-bottom: 30px;
+}
+
+.cp-metric-row {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.cp-metric-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.cp-metric-label { font-weight: 500; color: var(--text-dark); }
+.cp-metric-val { font-weight: 600; color: var(--text-dark); }
+
+.cp-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-secondary-dark), var(--color-primary));
+  border-radius: 10px;
+}
+
+.cp-view-analytics {
+  margin-top: auto;
+  background: none;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.cp-view-analytics:hover { color: var(--text-dark); }
+
+/* ==========================================================================
+   🎬 ANIMATIONS (WOBBLE, TYPING & PULSE)
+   ========================================================================== */
+@keyframes dynamicWobble {
+  0% { border-radius: 46% 54% 50% 50% / 45% 45% 55% 55%; }
+  25% { border-radius: 51% 49% 54% 46% / 49% 52% 48% 51%; }
+  50% { border-radius: 45% 55% 48% 52% / 42% 45% 55% 58%; }
+  75% { border-radius: 52% 48% 52% 48% / 51% 54% 46% 49%; }
+  100% { border-radius: 46% 54% 50% 50% / 45% 45% 55% 55%; }
+}
+
+@keyframes rapidPulse {
+  0% { box-shadow: 0 0 0 0 rgba(246, 173, 27, 0.4); }
+  100% { box-shadow: 0 0 0 20px rgba(63, 105, 232, 0); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bubbleFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cp-typing { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.cp-typing-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  opacity: 0.4;
+  animation: dotPulse 1.4s infinite ease-in-out both;
+}
+.cp-typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.cp-typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes dotPulse {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* ==========================================================================
+   🎤 TEXT SPLIT SPEECH LAYOUT ATTACHMENTS
+   ========================================================================== */
+.cp-voice-typewriter-container {
+  position: relative;
+  z-index: 3;
+  margin-top: 310px; /* Positions perfectly below center bubble asset */
+  max-width: 500px;
+  text-align: center;
+}
+
+.cp-voice-typewriter-text {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text-dark);
+}
+
+.cp-voice-live-input-container {
+  
+  position: relative;
+  z-index: 3;
+  margin-top: 300px;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 12px 24px;
+  border-radius: 20px;
+}
+
+.cp-voice-live-input-text {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--color-neutral);
+}
+
+/* ==========================================================================
+🎬 FIXED, VELVET-SMOOTH SIRI KEYFRAMES
+========================================================================== */
+
+/* Shifting multi-colored background aura radiation - subtle and breathing */
+@keyframes siriRadiation {
+0% {
+ box-shadow: inset 4px 4px 15px rgba(255, 255, 255, 0.5),
+             inset -4px -4px 15px rgba(0, 0, 0, 0.4),
+             0 0 30px rgba(160, 22, 22, 0.3),
+             0 0 50px rgba(185, 7, 7, 0.2),
+             0 0 70px rgba(255, 23, 23, 0.15);
+}
+50% {
+ box-shadow: inset 4px 4px 15px rgba(255, 255, 255, 0.65),
+             inset -4px -4px 15px rgba(0, 0, 0, 0.4),
+             0 0 50px rgba(255, 61, 61, 0.45),
+             0 0 80px rgba(254, 0, 0, 0.35),
+             0 0 110px rgba(255, 41, 41, 0.35);
+}
+100% {
+ box-shadow: inset 4px 4px 15px rgba(255, 255, 255, 0.5),
+             inset -4px -4px 15px rgba(0, 0, 0, 0.4),
+             0 0 30px rgba(254, 0, 0, 0.3),
+             0 0 50px rgba(255, 61, 61, 0.2),
+             0 0 70px rgba(255, 41, 41, 0.15);
+}
+}
+
+/* Organic, calming fluid morphing—no weird snapping or aggressive spinning */
+@keyframes siriWobble {
+0% { 
+ border-radius: 50% 50% 48% 52% / 52% 48% 52% 48%; 
+ transform: scale(var(--volume-scale)); 
+}
+50% { 
+ border-radius: 47% 53% 52% 48% / 49% 51% 49% 51%; 
+ transform: scale(calc(var(--volume-scale) * 1.03)); /* Slightly expands as if breathing */
+}
+100% { 
+ border-radius: 52% 48% 47% 53% / 51% 49% 52% 48%; 
+ transform: scale(var(--volume-scale)); 
+}
+}
+
+.cp-live-score-value 
+{
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-neutral);
+  background: none;
+}
+.cp-live-score-label
+{
+  font-size: 12px;
+  color: var(--color-neutral);
+  margin-top: 4px;
+
+}
+
+/* ==========================================================================
+   📱 RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .cp-eval-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .cp-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    box-shadow: 4px 0 24px rgba(74, 69, 64, 0.15);
+    z-index: 20;
+  }
+
+  .cp-main {
+    padding: 16px;
+    width: 100%;
+  }
+
+  .cp-nav {
+    padding: 0 16px;
+  }
+
+  .cp-nav-logo {
+    display: none;
+  }
+
+  .cp-nav-links {
+    gap: 16px;
+  }
+
+  .cp-empty-blob {
+    width: 220px;
+    height: 220px;
+  }
+
+  .cp-empty-title {
+    font-size: 36px;
+  }
+
+  .cp-bubble-col {
+    max-width: 85%;
+  }
+}
+
+/* Delete confirmation — in-app modal, not window.confirm() (blocked in some embedded browsers) */
+.cp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(74, 69, 64, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.cp-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px 24px;
+  width: 320px;
+  max-width: 90vw;
+  box-shadow: 0 20px 50px rgba(74, 69, 64, 0.25);
+}
+
+.cp-modal-text {
+  font-size: 14px;
+  color: var(--color-neutral);
+  margin: 0 0 18px;
+}
+
+.cp-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cp-modal-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-neutral-soft);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-neutral);
+  cursor: pointer;
+}
+
+.cp-modal-btn:hover {
+  background: var(--color-primary-tint);
+}
+
+.cp-modal-btn--danger {
+  border-color: transparent;
+  background: #c0392b;
+  color: #fff;
+}
+
+.cp-modal-btn--danger:hover {
+  background: #a5321f;
+}
+
+

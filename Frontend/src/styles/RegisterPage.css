@@ -1,0 +1,140 @@
+/* --- Layout --- */
+.register-page {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    font-family: sans-serif;
+    background-color: #f9f8f8;
+  }
+  
+  /* Left side */
+  .register-left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+  }
+  
+  /* Card */
+  .register-card {
+    background: #f9f8f8;
+    border-radius: 16px;
+    padding: 40px 30px;
+    width: 100%;
+    max-width: 400px;
+  }
+  
+  /* Heading */
+  .register-card h1 {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #fa5656, #f79393);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    width: 900px;
+  }
+  
+  /* Subtitle */
+  .register-subtitle {
+    color: #565656;
+    margin-bottom: 4rem;
+    font-size: 1.2rem;
+  }
+  
+  /* Inputs */
+  .register-input-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .register-input-group input {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid #000;
+    background: #ffffff0d;
+    color: #2d2d2d;
+    transition: 0.3s;
+  }
+  
+  .register-input-group input::placeholder {
+    color: #242424;
+  }
+  
+  .register-input-group input:focus {
+    outline: none;
+    border-color: #4b4b4b;
+  }
+  
+  /* Button */
+  .register-btn {
+    width: 200px;
+    padding: 0.9rem;
+    border-radius: 5rem;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 20px;
+    font-size: 1.3rem;
+    background: linear-gradient(90deg, #f88d8d, #fba8a8);
+    color: white;
+    transition: 0.3s;
+  }
+  
+  .register-btn:hover {
+    transform: scale(1.03);
+  }
+  
+  /* Error */
+  .register-error {
+    color: #ff7eb3;
+    margin-bottom: 1rem;
+  }
+  
+  /* Link */
+  .register-link {
+    margin-top: 20px;
+    color: #8c8b8b;
+    font-size: 0.9rem;
+  }
+  
+  .register-link span {
+    color: #fa5151;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  
+  /* --- Right Side (Same as login) --- */
+  .register-right {
+    flex: 2;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .register-blob1 {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: linear-gradient(13deg, #f4a3a3, #f3c5c5);
+    border-radius: 58% 42% 62% 35% / 45% 55% 40% 60%;
+  }
+  
+  .register-blob2 {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(13deg, #fcb1b1, #f4c7c7);
+    border-radius: 58% 42% 64% 35% / 45% 55% 40% 60%;
+    margin-left: 400px;
+    margin-bottom: 500px;
+  }
+  
+  .register-image {
+    width: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }

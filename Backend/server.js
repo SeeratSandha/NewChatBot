@@ -1,74 +1,396 @@
 import express from "express";
 import cors from "cors";
-import bodyParser from "body-parser";
 import dotenv from "dotenv";
 import fetch from "node-fetch";
+import multer from "multer";
+import fs from "fs";
+import FormData from "form-data";
+import sessionRoutes from "./routes/sessionRoutes.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5003;
+const upload = multer({ dest: "uploads/" });
 
-app.use(cors());
-app.use(bodyParser.json());
+app.use(cors({
+  origin: "http://localhost:5173",
+  methods: ["GET", "POST", "PATCH", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+app.use(express.json({ limit: "5mb" })); // avatar uploads are small data URLs, but give them headroom
 
-app.get("/", (req, res) => {
-  res.send("✅ Gemini backend is running!");
-});
+app.use("/api/sessions", sessionRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/user", userRoutes);
 
-app.post("/api/chat/analyze", async (req, res) => {
+const EMOTIONS = ["joy", "sadness", "anger", "fear", "surprise", "disgust", "neutral"];
+const GROQ_MODEL = "llama-3.3-70b-versatile";
+const OLLAMA_MODEL = "llama3.2:3b";
+
+function buildChatPrompt(text) {
+  return `You are Nexi, a warm, emotionally intelligent AI companion having a natural conversation.
+
+User message: "${text}"
+
+Do all of the following and return them together as one JSON object:
+1. "emotion": classify the user's emotional tone as exactly one word from: ${EMOTIONS.join(", ")}.
+2. "reply": respond naturally and warmly in 2-3 sentences, taking that tone into account. Never claim to be a licensed therapist or medical professional.
+3. "followUp": a short clarifying multiple-choice question with 3-4 concise, mutually distinct options, as {"question": "string", "options": ["string","string","string"]}, in either of these cases — otherwise null:
+   - the user directly asks you to ask them something, give them options, or quiz them (e.g. "ask me a question", "give me some options", "ask me MCQ"): you MUST populate this, never return null here.
+   - the message is vague or would benefit from a bit more detail to help well (e.g. a health complaint, a problem, or a decision they're weighing).
+4. "searchQuery": if answering well would genuinely benefit from real, current information from the web (e.g. shopping for a product, comparing options, looking something up), a short focused search query string. Only when genuinely useful, not for every message. Otherwise null.
+5. "scores": rate your own reply from 0-100 on each of accuracy, clarity, completeness, relevance, plus an overall total.
+
+Return ONLY valid JSON, no markdown, no explanation, in this exact shape:
+{"emotion": "string", "reply": "string", "followUp": {"question": "string", "options": ["string","string","string"]} or null, "searchQuery": "string" or null, "scores": {"accuracy": 0-100, "clarity": 0-100, "completeness": 0-100, "relevance": 0-100, "total": 0-100}}`;
+}
+
+function parseChatJson(raw) {
+  const clean = raw.replace(/```json|```/g, "").trim();
+  const parsed = JSON.parse(clean);
+  return {
+    emotion: EMOTIONS.includes(parsed.emotion) ? parsed.emotion : "neutral",
+    reply: parsed.reply || null,
+    followUp: parsed.followUp || null,
+    searchQuery: parsed.searchQuery || null,
+    scores: parsed.scores || null,
+  };
+}
+
+// ----------------------
+// 🔹 Groq Generation — emotion, reply, optional clarifying multiple-choice
+// follow-up, optional web search query, and self-scoring, all in ONE call.
+// Groq's free tier has far higher limits than Gemini's free tier (which
+// caps at 20 requests/day for this app's model), so this is the primary
+// chat engine now — one combined call also keeps usage efficient.
+// ----------------------
+async function callGroqAll(text) {
   try {
-    const { text } = req.body;
-    if (!text) return res.status(400).json({ error: "Missing text" });
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: buildChatPrompt(text) }],
+      }),
+    });
+    const data = await res.json();
+    const raw = data?.choices?.[0]?.message?.content?.trim();
+    if (!raw) { console.log("⚠️ Groq raw response:", JSON.stringify(data)); throw new Error("empty response"); }
+    return parseChatJson(raw);
+  } catch (err) {
+    console.log("⚠️ Groq error:", err.message);
+    return { emotion: "neutral", reply: null, followUp: null, searchQuery: null, scores: null };
+  }
+}
 
-    const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-    if (!GEMINI_API_KEY)
-      return res.status(500).json({ error: "Gemini API key not set" });
-
-    const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`;
-
-    const prompt = `
-    You are a warm, friendly, and engaging AI chatbot.
-    Your goal is to make the conversation feel natural and human-like — not robotic.
-    Use a casual, kind tone, and write responses that feel personal and slightly longer (2–3 sentences).
-    Keep it simple, natural, and empathetic.
-    Show emotion in your responses — e.g., enthusiasm, empathy, or humor — but stay natural.
-    User message: "${text}"
-   `;
-
-
-    const geminiResponse = await fetch(GEMINI_URL, {
+// ----------------------
+// 🔹 Local fallback (Ollama) — used automatically whenever Groq fails, for
+// any reason: no/invalid key, quota exhausted, network error. Runs entirely
+// on this machine, so it never runs out of "tokens" or needs a key. Small
+// local models are less reliable at strict JSON, so if parsing fails we
+// just use the raw text as the reply instead of failing the whole message.
+// ----------------------
+async function callOllamaAll(text) {
+  try {
+    const res = await fetch("http://localhost:11434/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        model: OLLAMA_MODEL,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: buildChatPrompt(text) }],
+      }),
+    });
+    const data = await res.json();
+    const raw = data?.choices?.[0]?.message?.content?.trim();
+    if (!raw) { console.log("⚠️ Ollama raw response:", JSON.stringify(data)); throw new Error("empty response"); }
+    try {
+      return parseChatJson(raw);
+    } catch {
+      // Small local models don't always follow strict JSON — fall back to plain text.
+      return { emotion: "neutral", reply: raw, followUp: null, searchQuery: null, scores: null };
+    }
+  } catch (err) {
+    console.log("⚠️ Ollama error:", err.message);
+    return { emotion: "neutral", reply: null, followUp: null, searchQuery: null, scores: null };
+  }
+}
+
+// ----------------------
+// 🔹 Chat title generation — short AI summary of the opening message, same
+// idea as ChatGPT/Gemini auto-titling. Only called once, on a session's
+// first message. Falls back to plain truncation if both engines fail.
+// ----------------------
+function cleanTitle(raw) {
+  return raw.replace(/^["']|["']$/g, "").replace(/[.!?]+$/, "").trim().slice(0, 60);
+}
+
+async function generateTitle(text) {
+  const prompt = `Summarize this message into a short chat title (3-6 words, no quotes, no trailing punctuation):\n\n"${text}"`;
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ model: GROQ_MODEL, messages: [{ role: "user", content: prompt }] }),
+    });
+    const data = await res.json();
+    const title = data?.choices?.[0]?.message?.content?.trim();
+    if (title) return cleanTitle(title);
+  } catch (err) {
+    console.log("⚠️ Groq title generation error:", err.message);
+  }
+
+  try {
+    const res = await fetch("http://localhost:11434/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: OLLAMA_MODEL, messages: [{ role: "user", content: prompt }] }),
+    });
+    const data = await res.json();
+    const title = data?.choices?.[0]?.message?.content?.trim();
+    if (title) return cleanTitle(title);
+  } catch (err) {
+    console.log("⚠️ Ollama title generation error:", err.message);
+  }
+
+  return text.slice(0, 60);
+}
+
+// ----------------------
+// 🔹 Web Search (Serper.dev) — real links for shopping/reference suggestions
+// ----------------------
+async function webSearch(query) {
+  if (!process.env.SERPER_API_KEY) {
+    console.log("⚠️ Web search skipped — SERPER_API_KEY not set");
+    return [];
+  }
+  try {
+    const res = await fetch("https://google.serper.dev/search", {
+      method: "POST",
+      headers: {
+        "X-API-KEY": process.env.SERPER_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ q: query, num: 4 }),
+    });
+    const data = await res.json();
+    const results = [...(data.shopping || []), ...(data.organic || [])].slice(0, 4);
+    return results.map((r) => ({
+      title: r.title || r.source || "Result",
+      link: r.link || r.productLink || "",
+      snippet: r.snippet || r.source || "",
+    })).filter((r) => r.link);
+  } catch (err) {
+    console.log("⚠️ Web search error:", err.message);
+    return [];
+  }
+}
+
+// ----------------------
+// 🔹 MAIN ROUTE
+// ----------------------
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { text, needsTitle } = req.body;
+    console.log("📩 Incoming:", text);
+
+    if (!text) return res.status(400).json({ error: "Missing text" });
+
+    let engine = "groq";
+    let result = await callGroqAll(text);
+
+    if (!result.reply) {
+      console.log("↩️ Groq unavailable — falling back to local Ollama model");
+      engine = "ollama";
+      result = await callOllamaAll(text);
+    }
+
+    const { emotion, reply, followUp, searchQuery, scores } = result;
+    console.log(`💙 Emotion: ${emotion} (${engine})`, "📊 Scores:", scores);
+
+    if (!reply) {
+      return res.json({
+        reply: "I couldn't generate a response. Please try again.",
+        emotion,
+        scores: null,
+        followUp: null,
+        references: null,
+        title: null,
+      });
+    }
+
+    let references = null;
+    if (searchQuery) {
+      console.log("🔎 Searching:", searchQuery);
+      references = await webSearch(searchQuery);
+    }
+
+    let title = null;
+    if (needsTitle) {
+      title = await generateTitle(text);
+      console.log("📝 Generated title:", title);
+    }
+
+    return res.json({ reply, emotion, mode: engine, scores, followUp, references, title });
+
+  } catch (err) {
+    console.error("❌ ERROR:", err);
+    return res.json({
+      reply: "Something went wrong.",
+      emotion: "neutral",
+      scores: null,
+      followUp: null,
+      references: null,
+    });
+  }
+});
+
+// ----------------------
+// 🔹 TEXT TO SPEECH (TTS) ROUTE
+// ----------------------
+app.post("/api/tts", async (req, res) => {
+  try {
+    const { text } = req.body;
+    if (!text) return res.status(400).json({ error: "Missing text parameter" });
+
+    // Clean up text by removing emojis to ensure fluent speech synthesis output
+    const cleanText = text.replace(/[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDC00-\uDFFF]/g, "");
+
+    // Using Google Cloud TTS endpoint to fetch rich Neural Voice signatures
+    const googleTtsUrl = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${process.env.GEMINI_API_KEY}`;
+
+    const ttsResponse = await fetch(googleTtsUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        input: { text: cleanText },
+        voice: { 
+          languageCode: "en-US", 
+          name: "en-US-Journey-F" // Natural, humanlike "Assistant" signature voice model
+        },
+        audioConfig: { audioEncoding: "MP3" }
+      })
+    });
+
+    const audioData = await ttsResponse.json();
+
+    if (!audioData.audioContent) {
+      throw new Error(audioData.error?.message || "Voice conversion failed.");
+    }
+
+    // Convert base64 payload into a binary stream buffer for delivery
+    const audioBuffer = Buffer.from(audioData.audioContent, "base64");
+
+    res.set({
+      "Content-Type": "audio/mpeg",
+      "Content-Length": audioBuffer.length,
+    });
+
+    return res.send(audioBuffer);
+
+  } catch (error) {
+    console.error("⚠️ Neural Assistant Audio Pipeline Failed:", error.message);
+    return res.status(500).json({ error: "Voice processing failed" });
+  }
+});
+
+// ----------------------
+// 🔹 VOICE TRANSCRIPTION ROUTE (Groq Whisper — same reasoning as chat: keeps
+// this off Gemini's free-tier quota)
+// ----------------------
+app.post("/api/voice", upload.single("audio"), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ text: "" });
+
+    const filepath = req.file.path;
+
+    const form = new FormData();
+    form.append("file", fs.createReadStream(filepath), {
+      filename: "recording.webm",
+      contentType: req.file.mimetype || "audio/webm",
+    });
+    form.append("model", "whisper-large-v3");
+
+    const resGroq = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        ...form.getHeaders(),
+      },
+      body: form,
+    });
+
+    const data = await resGroq.json();
+    const transcript = data?.text?.trim() || "";
+
+    // Safely remove temp system upload allocations
+    fs.unlinkSync(filepath);
+
+    return res.json({ text: transcript });
+  } catch (err) {
+    console.error("⚠️ Voice transcription failed:", err.message);
+    if (req.file && fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
+    return res.status(500).json({ text: "" });
+  }
+});
+
+// ----------------------
+// 🔹 CONTACT FORM ROUTE — sends a real email via Resend
+// ----------------------
+const CONTACT_RECIPIENT = "jugnikaur1111@gmail.com";
+
+app.post("/api/contact", async (req, res) => {
+  try {
+    const { firstName, lastName, email, message } = req.body || {};
+    if (!firstName || !lastName || !email) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+    if (!process.env.RESEND_API_KEY) {
+      console.log("⚠️ Contact email skipped — RESEND_API_KEY not set");
+      return res.status(503).json({ error: "Email sending isn't configured yet" });
+    }
+
+    const resendRes = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Nexi Contact Form <onboarding@resend.dev>",
+        to: [CONTACT_RECIPIENT],
+        reply_to: email,
+        subject: `New contact form message from ${firstName} ${lastName}`,
+        text: `From: ${firstName} ${lastName} <${email}>\n\n${message || "(no message)"}`,
       }),
     });
 
-    const data = await geminiResponse.json();
-    let rawOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+    if (!resendRes.ok) {
+      const errBody = await resendRes.text();
+      console.error("⚠️ Resend error:", errBody);
+      return res.status(502).json({ error: "Could not send email" });
+    }
 
-    // 🧹 Clean everything possible
-    // Extract "reply": "..." if it exists
-    const match = rawOutput.match(/"reply"\s*:\s*"([^"]+)"/);
-    let cleanReply = match ? match[1] : rawOutput;
-
-    // Strip all unwanted wrappers and garbage
-    cleanReply = cleanReply
-      .replace(/```json|```/gi, "")
-      .replace(/{|}|"|\\n|json|reply|emotion|text|:|,/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!cleanReply) cleanReply = "I'm here!";
-
-    res.type("text/plain").send(cleanReply);
+    return res.json({ ok: true });
   } catch (err) {
-    console.error("❌ Backend error:", err.message);
-    res.status(500).json({ error: "Failed to analyze emotion" });
+    console.error("⚠️ Contact form error:", err.message);
+    return res.status(500).json({ error: "Could not send email" });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`✅ Gemini backend running at http://localhost:${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

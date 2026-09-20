@@ -1,7 +1,37 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* ── Design system: warm sage palette ── */
+  --color-primary: #7A8D76;
+  --color-primary-dark: #5F6F5B;
+  --color-primary-light: #C7D1C4;
+  --color-primary-tint: #E9EEE8;
+
+  --color-secondary: #E9E3D8;
+  --color-secondary-dark: #D6CBB8;
+
+  --color-tertiary: #F7F5F0;
+
+  --color-neutral: #4A4540;
+  --color-neutral-soft: #DAD5CB;
+  --color-neutral-muted: #8A8378;
+
+  --font-headline: 'Quicksand', sans-serif;
+  --font-body: 'Nunito Sans', sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-neutral);
+  background-color: var(--color-tertiary);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-headline);
+}
 
 .root {
   height: 100vh;
   width: 100vw;
-background-color: rgb(250, 246, 231);
+  background-color: var(--color-tertiary);
 }

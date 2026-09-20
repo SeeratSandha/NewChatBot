@@ -1,67 +1,56 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/FeaturesSection.css";
 
 const FeaturesSection = () => {
- 
-  
+  const navigate = useNavigate();
+
   return (
-    <section className="features-section">
+    <section className="features-section" id="about">
 
-      {/* LINE AT TOP OF POWERFUL FEATURES SECTION */}
-      <div className="line-top-section"></div>
-
-      {/* LEFT SIDE */}
-      <div className="features-left">
-
-        {/* Dot + Label */}
-        <div className="label-row">
-          <div className="dot"></div>
-          <span className="label-text">Powerful Features</span>
+      {/* ABOUT ROW */}
+      <div className="about-row">
+        <div className="about-left">
+          <h1 className="about-title">About Nexi</h1>
+          <p className="about-eyebrow">Our Story</p>
         </div>
 
-        {/* Main Title */}
-        <h1 className="main-title">
-          Transform the way you interact with intelligent systems
-        </h1>
-
-        {/* Input Button */}
-        <div className="input-box">
-          <input type="text" value="Active Models" readOnly />
+        <div className="about-right">
+          <p className="about-description">
+            Nexi is your emotionally intelligent AI companion, built to understand how
+            you're feeling and respond with genuine care. Every conversation is analyzed
+            in real time so you always get a reply that fits the moment.
+          </p>
+          <button className="about-btn" onClick={() => navigate("/about")}>Learn More</button>
         </div>
+      </div>
 
-        {/* Feature Blocks */}
-        <div className="feature-block">
-          <div className="line line-1"></div>
-          <h2>Advanced AI Processing</h2>
-          <p>the workflow where a client sends a request to a server via an API endpoint, which then validates, authorizes, and executes specific operations—such as retrieving, creating, or updating data—before returning a result. This enables automated communication between software, allowing systems to exchange data or trigger functions securely and efficiently over the internet</p>
-        </div>
+      {/* WHY CHOOSE US ROW */}
+      <div className="why-row">
+        <h2 className="why-title">Why Choose Us</h2>
+        <span className="why-label">Our Advantages</span>
+      </div>
 
-        <div className="feature-block">
-          <div className="line line-2"></div>
+      <div className="why-grid">
+        <div className="why-card">
+          <div className="why-line"></div>
           <h3>Real-time Insights</h3>
+          <p>Live emotion detection and scoring on every message you send.</p>
         </div>
 
-        <div className="feature-block">
-          <div className="line line-3"></div>
+        <div className="why-card">
+          <div className="why-line"></div>
           <h3>Seamless Integration</h3>
+          <p>Switch between AI models without losing context or history.</p>
         </div>
 
-        <div className="feature-block">
-          <div className="line line-4"></div>
+        <div className="why-card">
+          <div className="why-line"></div>
           <h3>Scalable Architecture</h3>
+          <p>Built to grow from a single conversation into a full analytics dashboard.</p>
         </div>
-
-        
-
       </div>
 
-      {/* RIGHT SIDE IMAGE */}
-      <div className="features-right">
-      </div>
-      
-      <div className="glass-blob"></div>
-      <div className="blob-small"></div>
-      <div className="side-small"></div>
     </section>
   );
 };

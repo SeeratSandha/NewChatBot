@@ -1,60 +1,152 @@
-.login-container {
+.login-page {
+  display: flex;
   height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  font-family: var(--font-body);
+  background-color: var(--color-tertiary);
+
+}
+
+.login-left {
+  flex: 1;                     /* smaller side */
   display: flex;
   justify-content: center;
   align-items: center;
-  background: radial-gradient(circle at 20% 20%, #1b1b2f, #13132b, #090921);
-  background-attachment: fixed;
-  font-family: 'Poppins', sans-serif;
+  background-color: var(--color-tertiary);
+  padding: 40px;
 }
 
+/* Login card styling */
 .login-card {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  padding: 3rem 2.5rem;
-  border-radius: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  width: 380px;
-  text-align: center;
-  animation: fadeIn 0.8s ease-out;
-  box-shadow: 0 0 25px rgba(123, 97, 255, 0.25);
+  background: var(--color-tertiary);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 40px 30px;
+  width: 100%;
+  max-width: 400px;
+  color: var(--color-neutral);
+
 }
+
+/* Right side: Cinematic image */
+.login-right {
+  flex: 2;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Blob background shapes — centered within the right panel */
+.blob-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 360px;
+  height: 360px;
+  background: linear-gradient(13deg, var(--color-primary), var(--color-primary-light));
+  border-radius: 58% 42% 62% 35% / 45% 55% 40% 60%;
+  z-index: 1;
+}
+
+.blob-bg2 {
+  position: absolute;
+  top: 28%;
+  left: 68%;
+  transform: translate(-50%, -50%);
+  width: 180px;
+  height: 180px;
+  background: linear-gradient(13deg, var(--color-secondary-dark), var(--color-secondary));
+  border-radius: 58% 42% 64% 35% / 45% 55% 40% 60%;
+  z-index: 1;
+}
+
+/* Thin decorative outlines tracing each blob's own organic shape — sit
+   partly over the blob and partly outside it, not a plain circle around it */
+.blob-ring {
+  position: absolute;
+  border: 1.5px solid rgba(30, 28, 26, 0.75);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.blob-ring--1 {
+  top: 50%;
+  left: 50%;
+  width: 380px;
+  height: 380px;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  border-radius: 58% 42% 62% 35% / 45% 55% 40% 60%;
+}
+
+.blob-ring--2 {
+  top: 28%;
+  left: 68%;
+  width: 196px;
+  height: 196px;
+  transform: translate(-50%, -50%) rotate(6deg);
+  border-radius: 58% 42% 64% 35% / 45% 55% 40% 60%;
+}
+
+/* Optional: inputs and buttons inside login card */
+.input-group {
+  position: relative;
+  margin-bottom: 20px;
+}
+
 
 .login-card h1 {
-  font-size: 2rem;
+  font-family: var(--font-headline);
+  font-size: 2.75rem;
   margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, #a36bff, #ff7eb3);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+
 }
 
 .subtitle {
-  color: #bdbdbd;
-  margin-bottom: 2rem;
-  font-size: 0.95rem;
+  color: var(--color-neutral-muted);
+  margin-bottom: 3rem;
+  font-size: 1.2rem;
+
+
 }
+.input-group input::placeholder {
+  color: var(--color-neutral-muted);
+  font-weight: 400;
+}
+
 
 .input-group {
   position: relative;
-  margin-bottom: 1.3rem;
+  margin-bottom: 1.75rem;
+  margin-right: 25px;
 }
-
+.input-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--color-neutral-muted);
+  font-size: 0.9rem;
+}
 .input-group input {
   width: 100%;
-  padding: 0.8rem 1rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(255,255,255,0.25);
-  background: rgba(255,255,255,0.05);
-  color: #fff;
+  padding: 0.7rem 0.25rem;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-neutral-soft);
+  background: transparent;
+  color: var(--color-neutral);
   transition: all 0.3s ease;
   font-size: 0.95rem;
 }
 
 .input-group input:focus {
   outline: none;
-  border-color: #8a6cff;
-  background: rgba(255,255,255,0.08);
+  border-bottom-color: var(--color-primary);
 }
 
 .toggle-password {
@@ -64,35 +156,40 @@
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #ccc;
+  color: var(--color-neutral-muted);
   cursor: pointer;
   font-size: 0.85rem;
 }
 
 .login-btn, .google-btn {
-  width: 100%;
-  padding: 0.8rem;
-  border-radius: 1rem;
+  width: 150px;
+  padding: 0.9rem 0.2rem;
+  border-radius: 5rem;
   border: none;
   cursor: pointer;
   font-weight: 600;
-  margin-bottom: 1rem;
+  margin-bottom: 1.3rem;
+  margin-top: 30px;
+  font-size: 1.4rem;
   transition: 0.3s;
 }
 
 .login-btn {
-  background: linear-gradient(90deg, #7b61ff, #c96bff);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
   color: white;
 }
 
 .login-btn:hover {
   transform: scale(1.03);
-  box-shadow: 0 0 15px rgba(123, 97, 255, 0.4);
+  
 }
 
 .google-btn {
   background: rgba(255,255,255,0.15);
-  color: white;
+  color: rgb(62, 62, 62);
+  font-size: 0.95rem;
+  border: 1px solid #666;
+
 }
 
 .google-btn:hover {
@@ -100,19 +197,19 @@
 }
 
 .divider {
-  color: #aaa;
+  color: #7f7e7e;
   margin: 1.3rem 0;
 }
 
 .signup-link {
-  color: #bbb;
+  color: #8c8b8b;
   font-size: 0.9rem;
 }
 
 .signup-link span {
-  color: #a36bff;
+  color: var(--color-primary-dark);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .signup-link span:hover {
@@ -139,3 +236,28 @@
 .login-container .skip-btn:hover {
   background: rgba(255, 255, 255, 0.08);
 }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .login-page {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .login-right {
+    display: none;
+  }
+
+  .login-left {
+    flex: none;
+    width: 100%;
+    padding: 40px 24px;
+  }
+
+  .login-card h1 {
+    font-size: 2.2rem;
+  }
+}
+

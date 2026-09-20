@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../firebase";
 import "../styles/login.css"; // reuse same CSS for consistency
 
 export default function RegisterPage() {
@@ -7,6 +9,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   async function handleRegister(e) {
@@ -18,63 +21,54 @@ export default function RegisterPage() {
       return;
     }
 
+    setLoading(true);
     try {
-      const response = await fetch("http://localhost:5003/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Registration failed");
-
-      alert("Account created successfully! Please log in.");
-      navigate("/login");
+      await createUserWithEmailAndPassword(auth, email, password);
+      navigate("/chat");
     } catch (err) {
-      setError(err.message);
+      setError(err.code === "auth/email-already-in-use"
+        ? "An account with that email already exists."
+        : err.code === "auth/weak-password"
+        ? "Password should be at least 6 characters."
+        : "Could not create your account. Please try again.");
     }
+    setLoading(false);
   }
 
   return (
-    <div className="login-container">
+    <div className="login-page">
+
+    {/* LEFT SIDE */}
+    <div className="login-left">
       <div className="login-card">
-        <h1>Create Account ✨</h1>
+        <h1>Create an Account</h1>
         <p className="subtitle">Join to save chats and track your emotions!</p>
 
         <form onSubmit={handleRegister}>
           <div className="input-group">
-            <input
-              type="email"
-              placeholder="Email Address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+            <input type="email" placeholder="Email Address" value={email}
+              onChange={(e) => setEmail(e.target.value)} required />
           </div>
 
           <div className="input-group">
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <input type="password" placeholder="Password" value={password}
+              onChange={(e) => setPassword(e.target.value)} required />
           </div>
 
           <div className="input-group">
-            <input
-              type="password"
-              placeholder="Confirm Password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
+            <input type="password" placeholder="Confirm Password" value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)} required />
           </div>
 
-          {error && <p className="error-text" style={{ color: "#ff7eb3", marginBottom: "1rem" }}>{error}</p>}
+          {error && (
+            <p style={{ color: "#c0392b", marginBottom: "1rem" }}>
+              {error}
+            </p>
+          )}
 
-          <button type="submit" className="login-btn">Sign Up</button>
+          <button type="submit" className="login-btn" disabled={loading}>
+            {loading ? "Creating account..." : "Sign Up"}
+          </button>
         </form>
 
         <p className="signup-link">
@@ -83,5 +77,12 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
+    <div className="login-right">
+      <div className="blob-ring blob-ring--1"></div>
+      <div className="blob-bg"></div>
+      <div className="blob-ring blob-ring--2"></div>
+      <div className="blob-bg2"></div>
+    </div>
+  </div>
   );
 }

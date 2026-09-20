@@ -1,112 +1,79 @@
-.hero{
-   
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    overflow:hidden;
-    background-color: #fefefe; /* your background */
-    
+.hero {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-  
-  /* center container */
-  .hero-center{
-    position:relative;
-  
-  }
-  
-  /* image stays above text */
-  .hero-model{
-    width:100%;
-    position:relative;
-    z-index:3;
-  }
-  
-  /* I'M text */
-  .hero-im{
-    position:absolute;
-    top:30px;
-    left:0;
-  
-    font-size:150px;
-    font-weight:700;
-  
-    transform:translateX(120px); /* hidden behind image */
-  
-  
-    z-index:1;
-    transition:all 4s cubic-bezier(0.22,1,0.36,1);
-  }
-  
-  /* Nexi text */
-  .hero-nexi{
-    position:absolute;
-    bottom:30px;
-    right:0;
-  
-    font-size:150px;
-    font-weight:700;
-  
-    transform:translateX(-120px); /* hidden behind image */
-    
-  
-    z-index:1;
-    transition:all 4s cubic-bezier(0.22,1,0.36,1);
-    margin-bottom: 300px;
-  }
-  
-  /* reveal animation */
-  .hero.reveal .hero-im{
-    transform:translateX(-240px);
-    opacity:1;
-  }
-  
-  .hero.reveal .hero-nexi{
-    transform:translateX(240px);
-    opacity:1;
-  }
 
-  /* left-top container */
-.hero-left{
-    position:absolute;
-    top: 730px;
-    left:90px;
-    z-index:1;
-  
-    transform:translateY(90px); /* hidden behind image */
-    opacity:0;
-    transition: all 9s cubic-bezier(0.22,1,0.36,1);
-  }
-  
-  .hero-left .hero-paragraph{
-    font-size:19px;
-    margin:0 0 15px 0;
-    max-width: 350px;
-    color:rgb(76, 75, 75);
+.hero-bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
 
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  /* Light background photo — a soft white wash for contrast instead of a dark scrim */
+  background: radial-gradient(circle at 60% 50%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 60%, rgba(255, 255, 255, 0.15) 100%);
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  padding: 0 1.5rem;
+}
+
+.hero-headline {
+  font-family: var(--font-headline);
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 600;
+  color: var(--color-neutral);
+  margin: 0;
+  letter-spacing: -1px;
+}
+
+.hero-subtitle {
+  font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+  color: var(--color-neutral-muted);
+  margin: 0;
+  max-width: 90vw;
+}
+
+.hero-cta {
+  margin-top: 1rem;
+  padding: 0.9rem 1.8rem;
+  background-color: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.hero-cta:hover {
+  background-color: var(--color-primary-dark);
+  transform: scale(1.05);
+}
+
+@media (max-width: 600px) {
+  .hero-content {
+    gap: 1rem;
   }
-  
-  .hero-left .hero-button{
-    padding: 1rem 1.5rem;
-    background-color:#ff5a5f;
-    color:white;
-    border:none;
-    border-radius:65px;
-    cursor:pointer;
-    font-size: 1.4rem;
-    font-weight:600;
-    transition:all 0.3s ease;
-    margin-left: 60px;
-    margin-top: 20px;
-  }
-  
-  .hero-left .hero-button:hover{
-    background-color:#ff7a7f;
-    transform:scale(1.05);
-  }
-  
-  /* reveal animation for paragraph + button */
-  .hero.reveal .hero-left{
-    transform:translateY(-10px);
-    opacity:1;
-   
-  }
+}

@@ -1,116 +1,156 @@
 /* Navbar container */
 .navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center; /* keep everything vertically centered */
-    padding: 0 2rem;     /* remove vertical padding */
-    height: 100px;       /* set navbar height same as logo */
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background-color: #fff;
-    border-radius: 30px;
-  
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 3rem;
+  height: 90px;
+  z-index: 5;
+}
+
+/* Overlay variant — translucent bar sitting on top of a hero image */
+.navbar--overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(74, 69, 64, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Solid variant — standalone pages without a photo behind the nav */
+.navbar--solid {
+  position: sticky;
+  top: 0;
+  background: var(--color-tertiary);
+  border-bottom: 1px solid var(--color-neutral-soft);
+}
+
+.navbar--solid .nav-title,
+.navbar--solid .nav-links li a {
+  color: var(--color-neutral);
+}
+
+.navbar--solid .nav-links li a::after {
+  background-color: var(--color-primary);
+}
+
+.navbar--solid .nav-links li a.active {
+  color: var(--color-primary);
+}
+
+.navbar--solid .navbar-right button {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.navbar--solid .navbar-right button:hover {
+  background-color: var(--color-primary-tint);
+}
+
+/* Left section */
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nav-title {
+  font-family: var(--font-headline);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+}
+
+/* Navigation links */
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.nav-links li a {
+  position: relative;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+  padding-bottom: 6px;
+  transition: color 0.3s;
+}
+
+.nav-links li a.active {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.nav-links li a::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 1.5px;
+  bottom: 0;
+  left: 0;
+  background-color: #fff;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s ease;
+}
+
+.nav-links li a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.nav-links li a:hover {
+  color: #fff;
+}
+
+/* Right section: Contact button — outlined pill, matches reference */
+.navbar-right button {
+  padding: 0.7rem 1.6rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.navbar-right button:hover {
+  transform: scale(1.03);
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+  .navbar {
+    padding: 0 1.5rem;
   }
-  
-  /* Left section */
-  .navbar-left {
-    display: flex;
-    align-items: center; /* vertical centering */
-    gap: 1rem;           /* space between logo, text, and links */
-  }
-  
-  .logo-image {
-    margin-top: 18px;
-    height: 120px;        /* make logo fit navbar height */
-    width: 120px;         /* maintain aspect ratio */
-  }
-  
-  .nav-title {
-    margin-top: -20px;
-    font-size: 1.5rem;
-    font-weight: bold;
-    margin-left: -16px;
-  }
-  
-  /* Navigation links */
+
   .nav-links {
-    margin-top: -20px;
-    display: flex;
-    gap: 3.5rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-size: 1.2rem;
-    margin-left: 16rem;
+    display: none; /* hide links on smaller screens */
   }
-  
-  .nav-links li a {
-    position: relative;
-    text-decoration: none;
-    color: #000;
-    font-weight: 500;
-    padding-bottom: 2px;
-    transition: color 0.3s;
+}
+
+@media screen and (max-width: 480px) {
+  .navbar {
+    padding: 0 1rem;
   }
-  
-  /* Roll effect on hover */
-  .nav-links li a::after {
-    content: "";
-    position: absolute;
-    width: 100%;
-    height: 2px;
-    bottom: 0;
-    left: 0;
-    background-color: #ff5a5f;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 0.3s ease;
+
+  .nav-title {
+    font-size: 1.1rem;
   }
-  
-  .nav-links li a:hover::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-  
-  .nav-links li a:hover {
-    color: #ff5a5f;
-  }
-  
-  /* Right section: Contact button */
+
   .navbar-right button {
-    margin-top: -26px;
-    padding: 1rem 1.5rem;
-    font-size: 1.4rem;
-    font-weight: 100;
-    cursor: pointer;
-    border: none;
-    border-radius: 65px;
-    background-color: #f87676;
-    color: white;
-    font-weight: bold;
-    transition: transform 0.2s, background-color 0.2s;
-    
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
   }
-  
-  .navbar-right button:hover {
-    transform: scale(1.05);
-    background-color: #ff7a7f;
-  }
-  
-  /* Responsive */
-  @media screen and (max-width: 768px) {
-    .nav-links {
-      display: none; /* hide links on smaller screens */
-    }
-  }
-  
-  @media screen and (max-width: 480px) {
-    .nav-title {
-      font-size: 1.2rem;
-    }
-  
-    .navbar-right button {
-      padding: 0.4rem 0.8rem;
-    }
-  }
+}
