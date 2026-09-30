@@ -4,7 +4,9 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "svm:check": "node svm/parityCheck.js",
+    "test:pipeline": "node scripts/runPipelineTests.js"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",

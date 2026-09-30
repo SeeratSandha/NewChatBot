@@ -438,6 +438,10 @@ export default function ChatPage() {
         scores: data.scores,
         model: MODEL_KEY,
         title: data.title || null,
+        svmLabel: data.sentiment?.label ?? null,
+        svmScore: data.sentiment?.score ?? null,
+        engine: data.mode || null,
+        pipeline: data.pipeline || null,
       }).then(() => {
         // First exchange sets the session's title — refresh the sidebar list to show it.
         if (isFirstMessage) listSessions().then(setSessions);

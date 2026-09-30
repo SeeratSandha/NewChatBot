@@ -24,7 +24,7 @@ export function startSession(req, res) {
 export function logSessionEvent(req, res) {
   try {
     const { id } = req.params;
-    const { userText = "", botText = "", emotion = "neutral", scores = null, model, domain, title: aiTitle } = req.body || {};
+    const { userText = "", botText = "", emotion = "neutral", scores = null, model, domain, title: aiTitle, svmLabel = null, svmScore = null, engine = null, pipeline = null } = req.body || {};
 
     const session = db.prepare("SELECT * FROM sessions WHERE id = ?").get(id);
     if (!session || session.user_id !== req.uid) {
@@ -34,9 +34,9 @@ export function logSessionEvent(req, res) {
     const now = new Date().toISOString();
 
     db.prepare(`
-      INSERT INTO session_events (session_id, user_text, bot_text, emotion, scores, model, domain, timestamp)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, userText, botText, emotion, JSON.stringify(scores), model || session.model, domain || session.domain, now);
+      INSERT INTO session_events (session_id, user_text, bot_text, emotion, scores, model, domain, timestamp, svm_label, svm_score, engine, pipeline)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, userText, botText, emotion, JSON.stringify(scores), model || session.model, domain || session.domain, now, svmLabel, svmScore, engine, pipeline);
 
     const emotionCounts = JSON.parse(session.emotion_counts || "{}");
     emotionCounts[emotion] = (emotionCounts[emotion] || 0) + 1;

@@ -8,6 +8,7 @@ import FormData from "form-data";
 import sessionRoutes from "./routes/sessionRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import { classifySentiment, isSvmReady } from "./svm/svmClassifier.js";
 
 dotenv.config();
 
@@ -30,11 +31,25 @@ const EMOTIONS = ["joy", "sadness", "anger", "fear", "surprise", "disgust", "neu
 const GROQ_MODEL = "llama-3.3-70b-versatile";
 const OLLAMA_MODEL = "llama3.2:3b";
 
-function buildChatPrompt(text) {
+// Stage 1 of the pipeline: the SVM's sentiment label, passed to the LLM as a
+// hint (not a fact) so the model can override it when the message clearly
+// says otherwise. Omitted entirely in baseline (LLM-only) mode.
+function sentimentHint(sentiment) {
+  if (!sentiment) return "";
+  return `
+A sentiment classifier (a Support Vector Machine) analyzed this message before you.
+Detected sentiment: ${sentiment.label} (decision score ${sentiment.score}; scores near 0 mean low confidence).
+Treat this label as a hint, not a certainty. If the message clearly expresses a different tone, follow the message.
+Match your tone to the user's: acknowledge difficult feelings before offering help, and share in positive news.
+`;
+}
+
+function buildChatPrompt(text, sentiment = null) {
   return `You are Nexi, a warm, emotionally intelligent AI companion having a natural conversation.
+If the user may be in danger or thinking about harming themselves, gently encourage them to contact a crisis line (such as 988 in the US) or a trusted person.
 
 User message: "${text}"
-
+${sentimentHint(sentiment)}
 Do all of the following and return them together as one JSON object:
 1. "emotion": classify the user's emotional tone as exactly one word from: ${EMOTIONS.join(", ")}.
 2. "reply": respond naturally and warmly in 2-3 sentences, taking that tone into account. Never claim to be a licensed therapist or medical professional.
@@ -67,7 +82,7 @@ function parseChatJson(raw) {
 // caps at 20 requests/day for this app's model), so this is the primary
 // chat engine now — one combined call also keeps usage efficient.
 // ----------------------
-async function callGroqAll(text) {
+async function callGroqAll(text, sentiment = null) {
   try {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -78,7 +93,7 @@ async function callGroqAll(text) {
       body: JSON.stringify({
         model: GROQ_MODEL,
         response_format: { type: "json_object" },
-        messages: [{ role: "user", content: buildChatPrompt(text) }],
+        messages: [{ role: "user", content: buildChatPrompt(text, sentiment) }],
       }),
     });
     const data = await res.json();
@@ -98,7 +113,7 @@ async function callGroqAll(text) {
 // local models are less reliable at strict JSON, so if parsing fails we
 // just use the raw text as the reply instead of failing the whole message.
 // ----------------------
-async function callOllamaAll(text) {
+async function callOllamaAll(text, sentiment = null) {
   try {
     const res = await fetch("http://localhost:11434/v1/chat/completions", {
       method: "POST",
@@ -106,7 +121,7 @@ async function callOllamaAll(text) {
       body: JSON.stringify({
         model: OLLAMA_MODEL,
         response_format: { type: "json_object" },
-        messages: [{ role: "user", content: buildChatPrompt(text) }],
+        messages: [{ role: "user", content: buildChatPrompt(text, sentiment) }],
       }),
     });
     const data = await res.json();
@@ -202,18 +217,31 @@ async function webSearch(query) {
 // ----------------------
 app.post("/api/chat", async (req, res) => {
   try {
-    const { text, needsTitle } = req.body;
+    // baseline: true skips the SVM so the LLM-only pipeline can be compared (RQ3).
+    const { text, needsTitle, baseline = false } = req.body;
     console.log("📩 Incoming:", text);
 
     if (!text) return res.status(400).json({ error: "Missing text" });
 
+    // 1️⃣ SVM sentiment detection (runs locally, in-process)
+    let sentiment = null;
+    let svmMs = null;
+    if (!baseline && isSvmReady()) {
+      const t0 = process.hrtime.bigint();
+      sentiment = classifySentiment(text);
+      svmMs = Number(process.hrtime.bigint() - t0) / 1e6;
+      console.log(`🧠 SVM: ${sentiment.label} (score ${sentiment.score}, ${svmMs.toFixed(2)} ms)`);
+    }
+    const pipeline = sentiment ? "svm+llm" : "llm-only";
+
+    // 2️⃣ LLM response generation, with the SVM label as a hint
     let engine = "groq";
-    let result = await callGroqAll(text);
+    let result = await callGroqAll(text, sentiment);
 
     if (!result.reply) {
       console.log("↩️ Groq unavailable — falling back to local Ollama model");
       engine = "ollama";
-      result = await callOllamaAll(text);
+      result = await callOllamaAll(text, sentiment);
     }
 
     const { emotion, reply, followUp, searchQuery, scores } = result;
@@ -242,7 +270,7 @@ app.post("/api/chat", async (req, res) => {
       console.log("📝 Generated title:", title);
     }
 
-    return res.json({ reply, emotion, mode: engine, scores, followUp, references, title });
+    return res.json({ reply, emotion, mode: engine, pipeline, sentiment, svmMs, scores, followUp, references, title });
 
   } catch (err) {
     console.error("❌ ERROR:", err);

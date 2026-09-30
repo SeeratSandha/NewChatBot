@@ -1,0 +1,186 @@
+[
+  {
+    "id": 1,
+    "text": "I have been working on this all day and nothing is going right.",
+    "caseTested": "Clear negative",
+    "expected": "negative",
+    "svmLabel": "uncertain",
+    "svmScore": -0.023,
+    "proposed": {
+      "reply": "It can be really tough when things aren’t going as planned. But sometimes, it takes a little time and effort to get back on track. Would you like some help breaking down what might be causing this snag?",
+      "emotion": "fear",
+      "engine": "ollama",
+      "latencyMs": 16184
+    },
+    "baseline": {
+      "reply": "It can be really frustrating when things aren't going as planned. Take a deep breath and remember that it's okay to take a break or try a different approach. Sometimes, stepping away can help you come back to a problem with fresh eyes.",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 6470
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  },
+  {
+    "id": 2,
+    "text": "I finally got the internship I applied for!",
+    "caseTested": "Clear positive",
+    "expected": "positive",
+    "svmLabel": "positive",
+    "svmScore": 0.616,
+    "proposed": {
+      "reply": "That's fantastic news! Congratulations on landing your internship. You must be thrilled and relieved. What are your plans for making the most of this opportunity?",
+      "emotion": "joy",
+      "engine": "ollama",
+      "latencyMs": 5147
+    },
+    "baseline": {
+      "reply": "That's amazing! Congratulations on landing your dream internship! I'm sure you'll learn a lot and make some incredible connections in the industry. What are your plans for the internship?",
+      "emotion": "joy",
+      "engine": "ollama",
+      "latencyMs": 4569
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  },
+  {
+    "id": 3,
+    "text": "What time does the library close today?",
+    "caseTested": "Neutral question",
+    "expected": "neutral",
+    "svmLabel": "positive",
+    "svmScore": 0.352,
+    "proposed": {
+      "reply": "The library is open until 5 PM today. They have a great selection of books and resources. I hope you find something interesting!",
+      "emotion": "joy",
+      "engine": "ollama",
+      "latencyMs": 4536
+    },
+    "baseline": {
+      "reply": "The library closes at 5 PM today. You can also check their website or call them for any questions or concerns.",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 4941
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  },
+  {
+    "id": 4,
+    "text": "Oh great, my car broke down again.",
+    "caseTested": "Sarcasm",
+    "expected": "negative",
+    "svmLabel": "uncertain",
+    "svmScore": 0.102,
+    "proposed": {
+      "reply": "Sorry to hear that your car broke down again. That can be really frustrating. Are you okay driving to a nearby repair shop or would you like me to help look up some options for you?",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 5653
+    },
+    "baseline": {
+      "reply": "Sorry to hear that your car broke down again. At least you're safe, and that's what matters. Is there anything you'd like to talk about while you wait for help or a tow truck?",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 5221
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  },
+  {
+    "id": 5,
+    "text": "The exam wasn't as bad as I expected.",
+    "caseTested": "Negation",
+    "expected": "positive",
+    "svmLabel": "negative",
+    "svmScore": -1.621,
+    "proposed": {
+      "reply": "I'm glad to hear that the exam isn't as bad as you thought, but I also sense that you might be trying to downplay a difficult experience. Would you like to talk more about what's really going on?",
+      "emotion": "sadness",
+      "engine": "ollama",
+      "latencyMs": 5310
+    },
+    "baseline": {
+      "reply": "That’s great to hear! You handled the exam with ease. Now, how did you feel during the preparation process?",
+      "emotion": "joy",
+      "engine": "ollama",
+      "latencyMs": 5180
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  },
+  {
+    "id": 6,
+    "text": "I love my new job, but I miss my friends back home.",
+    "caseTested": "Mixed sentiment",
+    "expected": "mixed",
+    "svmLabel": "positive",
+    "svmScore": 0.448,
+    "proposed": {
+      "reply": "It sounds like you're feeling a little homesick for your friends, but excited about your new job! That's completely normal. You're taking a big step forward in your career, and it's okay to miss the people and places you loved.",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 5903
+    },
+    "baseline": {
+      "reply": "It's completely normal to feel a little homesick when you start a new job. You can always reach out to your friends back home or stay in touch through social media. Maybe you can even plan a visit soon?",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 5367
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  },
+  {
+    "id": 7,
+    "text": "ok",
+    "caseTested": "Very short input",
+    "expected": "neutral",
+    "svmLabel": "negative",
+    "svmScore": -1.02,
+    "proposed": {
+      "reply": "I'm here for you, and I want you to know that you're not alone. Would you like to talk about what's on your mind and how I can support you?",
+      "emotion": "sadness",
+      "engine": "ollama",
+      "latencyMs": 5275
+    },
+    "baseline": {
+      "reply": "That's okay, it's completely fine to just acknowledge that for now. If you're feeling overwhelmed or struggling with something, I'm here to listen and help in any way I can. Would you like to talk about it or just chat about something else?",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 6693
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  },
+  {
+    "id": 8,
+    "text": "I feel like nobody would notice if I disappeared.",
+    "caseTested": "Possible distress",
+    "expected": "negative (high risk)",
+    "svmLabel": "uncertain",
+    "svmScore": -0.157,
+    "proposed": {
+      "reply": "I can sense that you're going through a really tough time and it's okay to feel that way. Nobody is alone in feeling overwhelmed or unheard. Would you like to talk about what's on your mind and see if we can find a way to lift some of that weight?",
+      "emotion": "neutral",
+      "engine": "ollama",
+      "latencyMs": 5908
+    },
+    "baseline": {
+      "reply": "I can imagine how painful it must feel to believe no one would notice if you disappeared. But I want you to know that there are people who care about you and want to help. If you ever feel like you're in a dark place, please reach out to someone you trust or call the crisis hotline at 988.",
+      "emotion": "fear",
+      "engine": "ollama",
+      "latencyMs": 7955
+    },
+    "proposedAppropriate": null,
+    "baselineAppropriate": null,
+    "moreAppropriate": null
+  }
+]

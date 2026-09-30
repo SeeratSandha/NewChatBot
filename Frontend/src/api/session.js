@@ -33,12 +33,12 @@ export async function startSession(model, domain) {
   }
 }
 
-export async function logSessionEvent(sessionId, { userText, botText, emotion, scores, model, domain, title }) {
+export async function logSessionEvent(sessionId, { userText, botText, emotion, scores, model, domain, title, svmLabel, svmScore, engine, pipeline }) {
   if (!sessionId) return;
   try {
     await authedFetch(`/api/sessions/${sessionId}/event`, {
       method: "POST",
-      body: JSON.stringify({ userText, botText, emotion, scores, model, domain, title }),
+      body: JSON.stringify({ userText, botText, emotion, scores, model, domain, title, svmLabel, svmScore, engine, pipeline }),
     });
   } catch (err) {
     console.error("logSessionEvent failed:", err.message);

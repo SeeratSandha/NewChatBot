@@ -58,4 +58,14 @@ addColumn("label", "TEXT");
 addColumn("label_color", "TEXT");
 addColumn("sticker", "TEXT");
 
+// SVM + engine columns on each message, so response analysis can use real data.
+const eventColumns = db.prepare("PRAGMA table_info(session_events)").all().map(c => c.name);
+const addEventColumn = (name, def) => {
+  if (!eventColumns.includes(name)) db.exec(`ALTER TABLE session_events ADD COLUMN ${name} ${def}`);
+};
+addEventColumn("svm_label", "TEXT");
+addEventColumn("svm_score", "REAL");
+addEventColumn("engine", "TEXT");
+addEventColumn("pipeline", "TEXT");
+
 export default db;
